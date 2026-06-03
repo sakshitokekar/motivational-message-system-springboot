@@ -1,0 +1,89 @@
+<html>
+    <head>
+        <title>Motivational Message App | Sakshi Tokekar</title>
+        <link rel="stylesheet" href="mystyle.css" />
+    </head>
+    <body>
+        <a href="#" onclick="ab(event)">About</a>
+        <h1>Login Page</h1>
+
+        <form onsubmit="login(event)">
+            <input type="text" id="un" placeholder="enter username" />
+            <br/><br/>
+            <input type="password" id="pw" placeholder="enter password" />
+            <br/><br/>
+            <input type="submit" id="btn" value="Login" />
+        </form>
+        <h2 id="msg"></h2>
+
+        <script>
+            function ab(event)
+            {
+                event.preventDefault();
+                let url = "http://localhost:8080/ab";
+                fetch(url)
+                .then(res => {
+                    return res.text();
+                })
+                .then(data => {
+                    alert(data);
+                })
+                .catch(err => {
+                    alert("issue " + err.message);
+                });
+            }
+
+            function login(event)
+            {
+                event.preventDefault();
+
+                let un = document.getElementById("un");
+                let pw = document.getElementById("pw");
+                let btn = document.getElementById("btn");
+                let msg = document.getElementById("msg");
+
+                if (un.value === "")
+                {
+                    alert("please enter username");
+                    msg.textContent = "";
+                    un.focus();
+                    return;
+                }
+
+                if (pw.value === "")
+                {
+                    alert("please enter password");
+                    msg.textContent = "";
+                    pw.focus();
+                    return;
+                }
+
+                btn.disabled = true;
+                let url = "http://localhost:8080/login";
+                let options = {
+                    method : "POST",
+                    headers : {"Content-Type": "Application/x-www-form-urlencoded"},
+                    credentials : "include",
+                    body : "username=" + un.value + "&password=" + pw.value
+                };
+
+                fetch(url, options)
+                .then(res => {
+                    if (res.status === 401)
+                        throw new Error("invalid login");
+                    if (! res.ok)
+                        throw new Error("server issue " + res.status);
+                    return res.text();
+                })
+                .then(data => {
+                    window.location.href = "home.html";
+                    btn.disabled = false;
+                })
+                .catch(err => {
+                    alert("issue " + err.message);
+                    btn.disabled = false;
+                });
+            }
+        </script>
+    </body>
+</html>

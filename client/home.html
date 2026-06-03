@@ -1,0 +1,150 @@
+<html>
+    <head>
+        <title>Motivational Message App | Sakshi Tokekar</title>
+        <link rel="stylesheet" href="mystyle.css" />
+    </head>
+    <body>
+        <a href="#" onclick="ab(event)">About</a>
+        <h1>Home Page</h1>
+        <h2 id="usr"></h2>
+
+        <form onsubmit="logout(event)">
+            <input type="submit" id="btn" value="Logout" />
+        </form>
+
+        <form onsubmit="gm(event)">
+            <input type="submit" id="btn" value="Get Message" />
+        </form>
+        <h2 id="msg"></h2>
+
+        <form onsubmit="stats(event)" id="adminform">
+            <input type="submit" id="btn" value="Show Stats" />
+        </form>
+        <h2 id="cnt"></h2>
+
+        <script>
+            function ab(event)
+            {
+                event.preventDefault();
+                let url = "http://localhost:8080/ab";
+                fetch(url)
+                .then(res => {
+                    return res.text();
+                })
+                .then(data => {
+                    alert(data);
+                })
+                .catch(err => {
+                    alert("issue " + err.message);
+                });
+            }
+
+            function logout(event)
+            {
+                event.preventDefault();
+                let url = "http://localhost:8080/logout";
+                let options = {
+                    credentials : "include"
+                };
+
+                fetch(url, options)
+                .then(res => {
+                    if (! res.ok)
+                        throw new Error("server issue " + res.status);
+                    return res.text();
+                })
+                .then(data => {
+                    window.location.href = "index.html";
+                })
+                .catch(err => {
+                    alert("issue " + err.message);
+                });
+            }
+
+            function gm(event)
+            {
+                event.preventDefault();
+                let msg = document.getElementById("msg");
+
+                let url = "http://localhost:8080/gm";
+                let options = {
+                    credentials : "include"
+                };
+
+                fetch(url, options)
+                .then(res => {
+                    if (res.status === 403)
+                        throw new Error("cannot access");
+                    if (! res.ok)
+                        throw new Error("server issue " + res.status);
+                    return res.text();
+                })
+                .then(data => {
+                    msg.textContent = data;
+                })
+                .catch(err => {
+                    alert("issue " + err.message);
+                });
+            }
+
+            function stats(event)
+            {
+                event.preventDefault();
+                let cnt = document.getElementById("cnt");
+
+                let url = "http://localhost:8080/stats";
+                let options = {
+                    credentials : "include"
+                };
+
+                fetch(url, options)
+                .then(res => {
+                    console.log(res);
+                    if (res.status === 403)
+                        throw new Error("cannot access");
+                    if (! res.ok)
+                        throw new Error("server issue " + res.status);
+                    return res.text();
+                })
+                .then(data => {
+                    cnt.textContent = data;
+                })
+                .catch(err => {
+                    alert("issue " + err.message);
+                });
+            }
+
+            window.onload = () => {
+                let usr = document.getElementById("usr");
+                let adminform = document.getElementById("adminform");
+
+                let url = "http://localhost:8080/check";
+                let options = {
+                    credentials : "include"
+                };
+
+                fetch(url, options)
+                .then(res => {
+                    if (res.status === 401)
+                        throw new Error("invalid login");
+                    if (! res.ok)
+                        throw new Error("server issue " + res.status);
+                    return res.text();
+                })
+                .then(data => {
+                    let info = data.split(",");
+                    let user = info[0];
+                    let role = info[1];
+                    usr.textContent = "welcome " + user;
+
+                    if (role !== "ROLE_ADMIN")
+                        adminform.style.display = "none";
+                })
+                .catch(err => {
+                    alert("please login first");
+                    window.location.href="index.html";
+                });
+            }
+        </script>
+    </body>
+</html>

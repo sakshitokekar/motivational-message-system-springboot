@@ -1,0 +1,21 @@
+# Environment variables - NEVER commit these
+.env
+
+# Maven build output
+server/target/
+*.jar
+*.war
+*.class
+
+# Stats file - runtime generated
+server/count.txt
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.DS_Store
+
+# Logs
+*.log
+logs/
